@@ -51,7 +51,7 @@ class PaymentController extends Controller
             ->withQueryString();
 
         // Get students for the view
-        $students = Student::orderBy('first_name')->get();
+        $students = $this->studentOptions();
 
         // Payment statistics
         $totalPayments = Payment::count();
@@ -80,7 +80,7 @@ class PaymentController extends Controller
      */
     public function create()
     {
-        $students = Student::orderBy('first_name')->get();
+        $students = $this->studentOptions();
 
         return view('payments.create', compact('students'));
     }
@@ -92,7 +92,7 @@ class PaymentController extends Controller
     {
         $validated = $request->validate([
             'invoice_number' => [
-                'required',
+                'nullable',
                 'string',
                 'max:255',
                 'unique:payments,invoice_number',
@@ -146,6 +146,10 @@ class PaymentController extends Controller
             ],
         ]);
 
+        if (empty($validated['invoice_number'])) {
+            $validated['invoice_number'] = $this->generateInvoiceNumber();
+        }
+
         Payment::create($validated);
 
         return redirect()
@@ -168,7 +172,7 @@ class PaymentController extends Controller
      */
     public function edit(Payment $payment)
     {
-        $students = Student::orderBy('first_name')->get();
+        $students = $this->studentOptions();
 
         return view('payments.edit', compact(
             'payment',
@@ -264,5 +268,35 @@ class PaymentController extends Controller
         $payment->load('student');
 
         return view('payments.receipt', compact('payment'));
+    }
+
+    /**
+     * Students that can be selected in the payment form.
+     * (Edit form keeps its current student even if no longer active.)
+     */
+    private function studentOptions()
+    {
+        return Student::orderBy('first_name')
+            ->get(['id', 'student_id', 'first_name', 'last_name']);
+    }
+
+    /**
+     * INV-YYYYMMDD-0001 style invoice number.
+     * Soft-deleted payments are counted so numbers are never reused.
+     */
+    private function generateInvoiceNumber(): string
+    {
+        $prefix = 'INV-'.now()->format('Ymd').'-';
+
+        $next = Payment::withTrashed()
+            ->where('invoice_number', 'like', $prefix.'%')
+            ->count() + 1;
+
+        do {
+            $number = $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+            $next++;
+        } while (Payment::withTrashed()->where('invoice_number', $number)->exists());
+
+        return $number;
     }
 }

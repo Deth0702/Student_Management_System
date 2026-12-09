@@ -81,7 +81,12 @@ class StudentReportController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $from = $validated['from'] ?? null;
+        $to = $validated['to'] ?? null;
+
         return view('reports.students', compact(
+            'from',
+            'to',
             'totalStudents',
             'studentsByStatus',
             'studentsByGender',

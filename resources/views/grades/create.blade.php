@@ -602,5 +602,6 @@
     calculatePercentage();
 </script>
 
+@include('partials.user-badge')
 </body>
 </html>

@@ -278,5 +278,6 @@
     </button>
 </div>
 
+@include('partials.user-badge')
 </body>
 </html>

@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Student;
-use App\Models\Teacher;
-use App\Models\SchoolClass;
-use App\Models\Subject;
-use App\Models\Enrollment;
 use App\Models\Attendance;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
 
 class DashboardController extends Controller
 {
@@ -35,34 +34,36 @@ class DashboardController extends Controller
 
         // =====================================
         // STUDENT ENROLLMENT OVERVIEW
-        // LAST 6 MONTHS
+        // LAST 6 MONTHS (2 queries instead of 12)
         // =====================================
+
+        $months = collect(range(5, 0))->map(function ($i) {
+            return now()->startOfMonth()->subMonths($i);
+        });
+
+        $periodStart = $months->first()->copy()->startOfMonth();
+
+        $createdByMonth = Student::where('created_at', '>=', $periodStart)
+            ->get(['created_at'])
+            ->groupBy(fn ($student) => $student->created_at->format('Y-m'))
+            ->map->count();
+
+        $graduatedByMonth = Student::whereNotNull('graduated_at')
+            ->where('graduated_at', '>=', $periodStart)
+            ->get(['graduated_at'])
+            ->groupBy(fn ($student) => $student->graduated_at->format('Y-m'))
+            ->map->count();
 
         $enrollmentLabels = [];
         $newStudentsData = [];
         $graduatedData = [];
 
-        $months = collect(range(5, 0))->map(function ($i) {
-            return now()->subMonths($i);
-        });
-
         foreach ($months as $month) {
+            $key = $month->format('Y-m');
 
             $enrollmentLabels[] = $month->format('M');
-
-            // New Students
-            $newStudentsData[] = Student::whereYear(
-                'created_at',
-                $month->year
-            )
-                ->whereMonth('created_at', $month->month)
-                ->count();
-
-            // Graduated Students
-            $graduatedData[] = Student::where('status', 'Graduated')
-                ->whereYear('updated_at', $month->year)
-                ->whereMonth('updated_at', $month->month)
-                ->count();
+            $newStudentsData[] = (int) ($createdByMonth[$key] ?? 0);
+            $graduatedData[] = (int) ($graduatedByMonth[$key] ?? 0);
         }
 
 

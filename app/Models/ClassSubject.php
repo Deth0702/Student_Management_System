@@ -17,7 +17,7 @@ class ClassSubject extends Model
         return $this->belongsTo(
             SchoolClass::class,
             'school_class_id'
-        );
+        )->withTrashed();
     }
 
     public function subject(): BelongsTo

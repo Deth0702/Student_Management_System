@@ -802,9 +802,27 @@
                                 <td>{{ $enrollment->academic_year }}</td>
 
                                 <td>
-                                    <span class="enrollment-status">
-                                        {{ $enrollment->status }}
-                                    </span>
+                                    <form action="{{ route('enrollments.status', $enrollment) }}"
+                                          method="POST"
+                                          style="display:flex; gap:6px; align-items:center;">
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <select name="status"
+                                                style="padding:6px 8px; border:1px solid #dbe2ea; border-radius:6px; font-size:12px;">
+                                            @foreach(['Enrolled', 'Transferred', 'Completed', 'Cancelled'] as $enrollmentStatus)
+                                                <option value="{{ $enrollmentStatus }}"
+                                                    {{ $enrollment->status === $enrollmentStatus ? 'selected' : '' }}>
+                                                    {{ $enrollmentStatus }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+
+                                        <button type="submit"
+                                                style="padding:6px 10px; border:none; border-radius:6px; background:#2563eb; color:white; font-size:12px; cursor:pointer;">
+                                            Update
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
 
@@ -836,5 +854,6 @@
 
 </main>
 
+@include('partials.user-badge')
 </body>
 </html>

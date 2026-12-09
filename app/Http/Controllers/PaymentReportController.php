@@ -20,6 +20,21 @@ class PaymentReportController extends Controller
 
         $query = Payment::query();
 
+        // YEAR()/MONTH() only exist in MySQL; pick an expression per driver.
+        $driver = DB::connection()->getDriverName();
+
+        $yearExpr = match ($driver) {
+            'sqlite' => "CAST(strftime('%Y', payment_date) AS INTEGER)",
+            'pgsql' => 'EXTRACT(YEAR FROM payment_date)',
+            default => 'YEAR(payment_date)',
+        };
+
+        $monthExpr = match ($driver) {
+            'sqlite' => "CAST(strftime('%m', payment_date) AS INTEGER)",
+            'pgsql' => 'EXTRACT(MONTH FROM payment_date)',
+            default => 'MONTH(payment_date)',
+        };
+
         if ($from) {
             $query->whereDate('payment_date', '>=', $from);
         }
@@ -61,13 +76,13 @@ class PaymentReportController extends Controller
 
         // Monthly Revenue
         $monthlyRevenue = (clone $query)
-            ->selectRaw('YEAR(payment_date) as report_year')
-            ->selectRaw('MONTH(payment_date) as report_month')
+            ->selectRaw("{$yearExpr} as report_year")
+            ->selectRaw("{$monthExpr} as report_month")
             ->selectRaw('SUM(amount) as total')
             ->where('status', 'Paid')
             ->groupBy(
-                DB::raw('YEAR(payment_date)'),
-                DB::raw('MONTH(payment_date)')
+                DB::raw($yearExpr),
+                DB::raw($monthExpr)
             )
             ->orderBy('report_year', 'desc')
             ->orderBy('report_month', 'desc')
@@ -78,10 +93,10 @@ class PaymentReportController extends Controller
 
         // Yearly Revenue
         $yearlyRevenue = (clone $query)
-            ->selectRaw('YEAR(payment_date) as report_year')
+            ->selectRaw("{$yearExpr} as report_year")
             ->selectRaw('SUM(amount) as total')
             ->where('status', 'Paid')
-            ->groupBy(DB::raw('YEAR(payment_date)'))
+            ->groupBy(DB::raw($yearExpr))
             ->orderBy('report_year', 'desc')
             ->get();
 

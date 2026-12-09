@@ -857,6 +857,16 @@
     <span>Payment Reports</span>
 </a>
 
+    <a href="{{ route('teacher-assignments.index') }}" class="nav-link">
+        <i class="fas fa-user-tie"></i>
+        <span>Teacher Assignments</span>
+    </a>
+
+    <a href="{{ route('reports.students') }}" class="nav-link">
+        <i class="fas fa-chart-bar"></i>
+        <span>Student Reports</span>
+    </a>
+
     <a href="#" class="nav-link">
         <i class="fas fa-gear"></i> Settings
     </a>
@@ -864,9 +874,14 @@
 </nav>
 
     <div class="logout">
-        <a href="#" class="nav-link">
+        <a href="#" class="nav-link"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
             <i class="fas fa-right-from-bracket"></i> Logout
         </a>
+
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+            @csrf
+        </form>
     </div>
 
     <div class="sidebar-bottom">

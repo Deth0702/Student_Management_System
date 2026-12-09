@@ -25,12 +25,14 @@ class Student extends Model
         'address',
         'photo',
         'status',
+        'graduated_at',
     ];
 
     protected function casts(): array
     {
         return [
             'date_of_birth' => 'date',
+            'graduated_at' => 'datetime',
         ];
     }
 

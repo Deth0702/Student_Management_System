@@ -74,8 +74,8 @@
 
             <div class="form-grid">
                 <div class="field">
-                    <label>Invoice Number *</label>
-                    <input type="text" name="invoice_number" value="{{ old('invoice_number') }}" placeholder="INV-2026-001" required>
+                    <label>Invoice Number (optional)</label>
+                    <input type="text" name="invoice_number" value="{{ old('invoice_number') }}" placeholder="Leave blank to auto-generate">
                     @error('invoice_number') <div class="error">{{ $message }}</div> @enderror
                 </div>
 
@@ -150,5 +150,6 @@
         </form>
     </div>
 </main>
+@include('partials.user-badge')
 </body>
 </html>

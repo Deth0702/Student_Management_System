@@ -597,5 +597,6 @@
 
 </main>
 
+@include('partials.user-badge')
 </body>
 </html>

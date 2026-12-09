@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ClassSubject;
+use App\Models\Enrollment;
 use App\Models\Grade;
-use App\Models\Student;
 use App\Models\SchoolClass;
+use App\Models\Student;
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GradeController extends Controller
 {
@@ -41,8 +44,8 @@ class GradeController extends Controller
             ->withQueryString();
 
         $totalGrades = Grade::count();
-        $averageScore = Grade::count()
-            ? round(Grade::avg(\DB::raw('(score / NULLIF(max_score, 0)) * 100')), 2)
+        $averageScore = $totalGrades
+            ? round(Grade::avg(DB::raw('(score / NULLIF(max_score, 0)) * 100')), 2)
             : 0;
         $totalStudents = Student::count();
 
@@ -61,36 +64,15 @@ class GradeController extends Controller
 
     public function create()
     {
-        $students = Student::orderBy('first_name')->get();
-        $classes = SchoolClass::orderBy('class_name')->get();
-        $subjects = Subject::orderBy('subject_name')->get();
-
-        return view('grades.create', compact(
-            'students',
-            'classes',
-            'subjects'
-        ));
+        return view('grades.create', $this->formData());
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'school_class_id' => 'required|exists:school_classes,id',
-            'subject_id' => 'required|exists:subjects,id',
-            'exam_name' => 'required|string|max:255',
-            'score' => 'required|numeric|min:0',
-            'max_score' => 'required|numeric|gt:0',
-            'exam_date' => 'required|date',
-            'remarks' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validate($this->rules());
 
-        if ($validated['score'] > $validated['max_score']) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'score' => 'Score cannot be greater than maximum score.'
-                ]);
+        if ($errors = $this->businessErrors($validated)) {
+            return back()->withInput()->withErrors($errors);
         }
 
         Grade::create($validated);
@@ -113,37 +95,18 @@ class GradeController extends Controller
 
     public function edit(Grade $grade)
     {
-        $students = Student::orderBy('first_name')->get();
-        $classes = SchoolClass::orderBy('class_name')->get();
-        $subjects = Subject::orderBy('subject_name')->get();
-
-        return view('grades.edit', compact(
-            'grade',
-            'students',
-            'classes',
-            'subjects'
+        return view('grades.edit', array_merge(
+            $this->formData(),
+            ['grade' => $grade]
         ));
     }
 
     public function update(Request $request, Grade $grade)
     {
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'school_class_id' => 'required|exists:school_classes,id',
-            'subject_id' => 'required|exists:subjects,id',
-            'exam_name' => 'required|string|max:255',
-            'score' => 'required|numeric|min:0',
-            'max_score' => 'required|numeric|gt:0',
-            'exam_date' => 'required|date',
-            'remarks' => 'nullable|string|max:1000',
-        ]);
+        $validated = $request->validate($this->rules());
 
-        if ($validated['score'] > $validated['max_score']) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'score' => 'Score cannot be greater than maximum score.'
-                ]);
+        if ($errors = $this->businessErrors($validated)) {
+            return back()->withInput()->withErrors($errors);
         }
 
         $grade->update($validated);
@@ -160,5 +123,63 @@ class GradeController extends Controller
         return redirect()
             ->route('grades.index')
             ->with('success', 'Grade deleted successfully.');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'student_id' => 'required|exists:students,id',
+            'school_class_id' => 'required|exists:school_classes,id',
+            'subject_id' => 'required|exists:subjects,id',
+            'exam_name' => 'required|string|max:255',
+            'score' => 'required|numeric|min:0',
+            'max_score' => 'required|numeric|gt:0',
+            'exam_date' => 'required|date',
+            'remarks' => 'nullable|string|max:1000',
+        ];
+    }
+
+    private function formData(): array
+    {
+        return [
+            'students' => Student::orderBy('first_name')
+                ->get(['id', 'student_id', 'first_name', 'last_name']),
+            'classes' => SchoolClass::orderBy('class_name')->get(),
+            'subjects' => Subject::orderBy('subject_name')->get(),
+        ];
+    }
+
+    /**
+     * Rules that depend on the database:
+     *  - score must not exceed the maximum
+     *  - the student must belong to the class
+     *  - the subject must be assigned to the class
+     */
+    private function businessErrors(array $data): array
+    {
+        $errors = [];
+
+        if ($data['score'] > $data['max_score']) {
+            $errors['score'] = 'Score cannot be greater than maximum score.';
+        }
+
+        $isMember = Enrollment::where('student_id', $data['student_id'])
+            ->where('school_class_id', $data['school_class_id'])
+            ->whereIn('status', ['Enrolled', 'Completed'])
+            ->exists();
+
+        if (! $isMember) {
+            $errors['student_id'] = 'This student is not enrolled in the selected class.';
+        }
+
+        $isAssigned = ClassSubject::where('school_class_id', $data['school_class_id'])
+            ->where('subject_id', $data['subject_id'])
+            ->exists();
+
+        if (! $isAssigned) {
+            $errors['subject_id'] = 'This subject is not assigned to the selected class.';
+        }
+
+        return $errors;
     }
 }

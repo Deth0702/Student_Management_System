@@ -12,14 +12,26 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * IMPORTANT: change these passwords right after the first login.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $users = [
+            ['Administrator', 'admin@example.com', User::ROLE_ADMIN],
+            ['Teacher', 'teacher@example.com', User::ROLE_TEACHER],
+            ['Accountant', 'accountant@example.com', User::ROLE_ACCOUNTANT],
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($users as [$name, $email, $role]) {
+            User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => 'ChangeMe@123',
+                    'role' => $role,
+                ]
+            );
+        }
     }
 }

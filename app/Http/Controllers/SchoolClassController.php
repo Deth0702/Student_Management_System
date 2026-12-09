@@ -13,9 +13,11 @@ class SchoolClassController extends Controller
     {
         $classes = SchoolClass::with('classroom')
             ->when($request->search, function ($query, $search) {
-                $query->where('class_name', 'like', "%{$search}%")
-                    ->orWhere('grade_level', 'like', "%{$search}%")
-                    ->orWhere('academic_year', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('class_name', 'like', "%{$search}%")
+                        ->orWhere('grade_level', 'like', "%{$search}%")
+                        ->orWhere('academic_year', 'like', "%{$search}%");
+                });
             })
             ->when($request->status, function ($query, $status) {
                 $query->where('status', $status);
@@ -49,7 +51,11 @@ class SchoolClassController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'class_name' => 'required|string|max:255',
+            'class_name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('school_classes', 'class_name')
+                    ->where('academic_year', $request->input('academic_year')),
+            ],
             'grade_level' => 'required|string|max:100',
             'classroom_id' => 'nullable|exists:classrooms,id',
             'academic_year' => 'required|string|max:50',
@@ -90,7 +96,12 @@ class SchoolClassController extends Controller
     public function update(Request $request, SchoolClass $class)
     {
         $validated = $request->validate([
-            'class_name' => 'required|string|max:255',
+            'class_name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('school_classes', 'class_name')
+                    ->where('academic_year', $request->input('academic_year'))
+                    ->ignore($class->id),
+            ],
             'grade_level' => 'required|string|max:100',
             'classroom_id' => 'nullable|exists:classrooms,id',
             'academic_year' => 'required|string|max:50',

@@ -356,5 +356,6 @@
     updatePercentage();
 </script>
 
+@include('partials.user-badge')
 </body>
 </html>

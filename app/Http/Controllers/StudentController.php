@@ -82,6 +82,8 @@ class StudentController extends Controller
                 ->store('students', 'public');
         }
 
+        $validated['graduated_at'] = $validated['status'] === 'Graduated' ? now() : null;
+
         Student::create($validated);
 
         return redirect()
@@ -162,6 +164,11 @@ class StudentController extends Controller
                 ->store('students', 'public');
         }
 
+        // Remember when the student graduated (used by the dashboard)
+        $validated['graduated_at'] = $validated['status'] === 'Graduated'
+            ? ($student->graduated_at ?? now())
+            : null;
+
         $student->update($validated);
 
         return redirect()
@@ -174,12 +181,7 @@ class StudentController extends Controller
      */
     public function destroy(Student $student)
     {
-        // Delete student photo
-        if ($student->photo) {
-            Storage::disk('public')->delete($student->photo);
-        }
-
-        // Soft delete student
+        // Soft delete student (the photo is kept so the record can be restored)
         $student->delete();
 
         return redirect()

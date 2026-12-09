@@ -12,9 +12,11 @@ class ClassroomController extends Controller
     {
         $classrooms = Classroom::query()
             ->when($request->search, function ($query, $search) {
-                $query->where('room_number', 'like', "%{$search}%")
-                    ->orWhere('room_name', 'like', "%{$search}%")
-                    ->orWhere('building', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('room_number', 'like', "%{$search}%")
+                        ->orWhere('room_name', 'like', "%{$search}%")
+                        ->orWhere('building', 'like', "%{$search}%");
+                });
             })
             ->when($request->status, function ($query, $status) {
                 $query->where('status', $status);

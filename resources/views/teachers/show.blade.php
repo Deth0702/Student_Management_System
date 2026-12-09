@@ -434,6 +434,10 @@
             <a href="{{ route('teachers.edit', $teacher->id) }}" class="btn btn-edit">
                 <i class="fas fa-pen"></i> Edit Teacher
             </a>
+
+            <a href="{{ route('teacher-assignments.create', ['teacher_id' => $teacher->id]) }}" class="btn btn-edit">
+                <i class="fas fa-user-tie"></i> Assign Class
+            </a>
         </div>
     </div>
 
@@ -651,5 +655,6 @@
 
 </main>
 
+@include('partials.user-badge')
 </body>
 </html>
