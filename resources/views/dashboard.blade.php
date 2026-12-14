@@ -919,7 +919,7 @@
                 <div class="admin-avatar">
                     <i class="fas fa-user"></i>
                 </div>
-                <span>Admin <i class="fas fa-chevron-down"></i></span>
+                <span>{{ auth()->user()->name }} <i class="fas fa-chevron-down"></i></span>
             </div>
 
         </div>
@@ -1368,5 +1368,6 @@
 
 </script>
 
+@include('partials.user-badge', ['hideBadge' => true])
 </body>
 </html>

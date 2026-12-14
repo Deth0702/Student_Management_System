@@ -680,7 +680,7 @@
 
                 <div class="photo-upload">
                     <i class="fas fa-cloud-arrow-up"></i>
-                    <p>Upload teacher profile photo (JPG, PNG, WEBP - Max 2MB)</p>
+                    <p>Upload teacher profile photo (JPG, PNG, WEBP)</p>
                     <input type="file"
                            name="photo"
                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">

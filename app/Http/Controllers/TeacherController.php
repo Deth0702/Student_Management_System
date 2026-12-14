@@ -67,7 +67,7 @@ class TeacherController extends Controller
             'specialization' => ['nullable', 'string', 'max:255'],
             'hire_date' => ['nullable', 'date'],
             'address' => ['nullable', 'string'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
         ]);
 
@@ -121,7 +121,7 @@ class TeacherController extends Controller
             'specialization' => ['nullable', 'string', 'max:255'],
             'hire_date' => ['nullable', 'date'],
             'address' => ['nullable', 'string'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp'],
             'status' => ['required', Rule::in(['Active', 'Inactive'])],
         ]);
 

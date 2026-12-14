@@ -73,7 +73,7 @@ class StudentController extends Controller
             'parent_email' => 'nullable|email|max:255',
             'relationship' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:1000',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp',
             'status' => 'required|in:Active,Inactive,Graduated',
         ]);
 
@@ -148,7 +148,7 @@ class StudentController extends Controller
             'relationship' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:1000',
 
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp',
             'status' => 'required|in:Active,Inactive,Graduated',
         ]);
 

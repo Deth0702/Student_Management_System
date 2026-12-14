@@ -605,7 +605,7 @@
                            accept="image/png,image/jpeg,image/webp">
 
                     <small style="color:#94a3b8;">
-                        JPG, JPEG, PNG or WEBP. Maximum size 2MB.
+                        JPG, JPEG, PNG or WEBP.
                         Leave empty to keep the current photo.
                     </small>
 

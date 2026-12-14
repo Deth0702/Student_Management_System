@@ -643,7 +643,7 @@
                            accept="image/jpeg,image/png,image/webp"
                            class="input">
 
-                    <p class="hint">JPG, PNG or WEBP. Maximum 2MB.</p>
+                    <p class="hint">JPG, PNG or WEBP.</p>
 
                     @error('photo')
                         <p class="error">{{ $message }}</p>
