@@ -48,6 +48,34 @@
 
         input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
 
+        .password-wrap { position:relative; }
+        .password-wrap input[type=password],
+        .password-wrap input[type=text] {
+            width:100%;
+            padding:13px 46px 13px 13px;
+            border:1px solid #dbe2ea;
+            border-radius:8px;
+            font-size:14px;
+            outline:none;
+        }
+        .password-wrap input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+        .toggle-password {
+            position:absolute;
+            top:50%;
+            right:6px;
+            transform:translateY(-50%);
+            width:38px;
+            height:38px;
+            padding:0;
+            border:none;
+            background:transparent;
+            color:#64748b;
+            font-size:16px;
+            cursor:pointer;
+            border-radius:8px;
+        }
+        .toggle-password:hover { background:#f1f5f9; color:#1e293b; }
+
         .remember { display:flex; align-items:center; gap:8px; font-size:13px; color:#475569; margin-bottom:22px; }
         .remember input { width:auto; }
 
@@ -60,7 +88,7 @@
             margin-bottom:18px;
         }
 
-        button {
+        button.submit-btn {
             width:100%;
             padding:13px;
             border:none;
@@ -72,7 +100,7 @@
             cursor:pointer;
         }
 
-        button:hover { background:#1d4ed8; }
+        button.submit-btn:hover { background:#1d4ed8; }
     </style>
 </head>
 <body>
@@ -100,7 +128,14 @@
 
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <div class="password-wrap">
+                <input type="password" id="password" name="password" required>
+
+                <button type="button" class="toggle-password" id="togglePassword"
+                        aria-label="Show password" title="Show / hide password">
+                    <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                </button>
+            </div>
         </div>
 
         <label class="remember">
@@ -108,12 +143,30 @@
             Remember me
         </label>
 
-        <button type="submit">
+        <button type="submit" class="submit-btn">
             <i class="fas fa-right-to-bracket"></i> Login
         </button>
     </form>
 
 </div>
+
+
+<script>
+    (function () {
+        var input = document.getElementById('password');
+        var button = document.getElementById('togglePassword');
+        var icon = document.getElementById('togglePasswordIcon');
+
+        button.addEventListener('click', function () {
+            var show = input.type === 'password';
+
+            input.type = show ? 'text' : 'password';
+            icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            input.focus();
+        });
+    })();
+</script>
 
 </body>
 </html>
